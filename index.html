@@ -4,24 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Abriendo en Firefox...</title>
+  <!-- SDK oficial de Telegram Mini Apps -->
+  <script src="https://telegram.org"></script>
   <script>
     const params = new URLSearchParams(window.location.search);
     const urlBase64 = params.get("u");
 
     if (urlBase64) {
       try {
-        // Decodifica el Base64 URL-safe
         const base64Normal = urlBase64.replace(/-/g, '+').replace(/_/g, '/');
         const urlDestino = decodeURIComponent(escape(atob(base64Normal)));
         
-        // Limpia 'https://' o 'http://' para construir el intent de Android
         const rutaLimpia = urlDestino.replace(/^https?:\/\//i, "");
         const protocolo = urlDestino.startsWith("http://") ? "http" : "https";
-        
         const intentUrl = `intent://${rutaLimpia}#Intent;scheme=${protocolo};package=org.mozilla.firefox;end`;
-        window.location.replace(intentUrl);
 
-        // Guarda el enlace para el botón manual por si acaso
+        // Si estamos dentro de Telegram Mini App, le pedimos a Telegram que abra la URL en el navegador externo
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
+          window.Telegram.WebApp.ready();
+          // Abre la propia URL de GitHub fuera del WebView (en Chrome) para que ejecute el intent://
+          window.Telegram.WebApp.openLink(window.location.href);
+          setTimeout(() => {
+            window.Telegram.WebApp.close();
+          }, 500);
+        } else {
+          // Cuando ya estamos en el navegador externo (Chrome), lanzamos el intent hacia Firefox
+          window.location.replace(intentUrl);
+        }
+
         window.intentGenerado = intentUrl;
       } catch (e) {
         console.error("Error decodificando URL", e);
@@ -29,13 +39,13 @@
     }
   </script>
 </head>
-<body style="font-family: sans-serif; text-align: center; padding-top: 50px;">
+<body style="font-family: sans-serif; text-align: center; padding-top: 50px; background: #111; color: #fff;">
   <p>Redirigiendo a Firefox...</p>
   <p id="manual"></p>
   <script>
     if (window.intentGenerado) {
       document.getElementById("manual").innerHTML = 
-        `<a href="${window.intentGenerado}" style="font-size: 18px; font-weight: bold;">Pulsa aquí si no se abre solo</a>`;
+        `<a href="${window.intentGenerado}" style="font-size: 18px; font-weight: bold; color: #ff9500;">Pulsa aquí si no se abre solo</a>`;
     }
   </script>
 </body>
