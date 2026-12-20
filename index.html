@@ -5,15 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Abriendo en Firefox...</title>
   <script>
-    // Lee el parámetro ?q= de la URL
     const params = new URLSearchParams(window.location.search);
-    const busqueda = params.get("q");
+    const urlBase64 = params.get("u");
 
-    if (busqueda) {
-      const consultaCodificada = encodeURIComponent(busqueda);
-      // Construye el intent directo hacia Firefox
-      const intentUrl = `intent://www48.mejortorrent.eu/busqueda?q=${consultaCodificada}#Intent;scheme=https;package=org.mozilla.firefox;end`;
-      window.location.replace(intentUrl);
+    if (urlBase64) {
+      try {
+        // Decodifica el Base64 URL-safe
+        const base64Normal = urlBase64.replace(/-/g, '+').replace(/_/g, '/');
+        const urlDestino = decodeURIComponent(escape(atob(base64Normal)));
+        
+        // Limpia 'https://' o 'http://' para construir el intent de Android
+        const rutaLimpia = urlDestino.replace(/^https?:\/\//i, "");
+        const protocolo = urlDestino.startsWith("http://") ? "http" : "https";
+        
+        const intentUrl = `intent://${rutaLimpia}#Intent;scheme=${protocolo};package=org.mozilla.firefox;end`;
+        window.location.replace(intentUrl);
+
+        // Guarda el enlace para el botón manual por si acaso
+        window.intentGenerado = intentUrl;
+      } catch (e) {
+        console.error("Error decodificando URL", e);
+      }
     }
   </script>
 </head>
@@ -21,11 +33,9 @@
   <p>Redirigiendo a Firefox...</p>
   <p id="manual"></p>
   <script>
-    // Botón de respaldo por si Chrome pide confirmación manual
-    const p = new URLSearchParams(window.location.search).get("q");
-    if (p) {
-      const link = `intent://www48.mejortorrent.eu/busqueda?q=${encodeURIComponent(p)}#Intent;scheme=https;package=org.mozilla.firefox;end`;
-      document.getElementById("manual").innerHTML = `<a href="${link}" style="font-size: 18px; font-weight: bold;">Pulsa aquí si no se abre solo</a>`;
+    if (window.intentGenerado) {
+      document.getElementById("manual").innerHTML = 
+        `<a href="${window.intentGenerado}" style="font-size: 18px; font-weight: bold;">Pulsa aquí si no se abre solo</a>`;
     }
   </script>
 </body>
