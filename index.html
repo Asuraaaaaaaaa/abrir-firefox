@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abriendo en Firefox...</title>
+  <script>
+    // Lee el parámetro ?q= de la URL
+    const params = new URLSearchParams(window.location.search);
+    const busqueda = params.get("q");
+
+    if (busqueda) {
+      const consultaCodificada = encodeURIComponent(busqueda);
+      // Construye el intent directo hacia Firefox
+      const intentUrl = `intent://www48.mejortorrent.eu/busqueda?q=${consultaCodificada}#Intent;scheme=https;package=org.mozilla.firefox;end`;
+      window.location.replace(intentUrl);
+    }
+  </script>
+</head>
+<body style="font-family: sans-serif; text-align: center; padding-top: 50px;">
+  <p>Redirigiendo a Firefox...</p>
+  <p id="manual"></p>
+  <script>
+    // Botón de respaldo por si Chrome pide confirmación manual
+    const p = new URLSearchParams(window.location.search).get("q");
+    if (p) {
+      const link = `intent://www48.mejortorrent.eu/busqueda?q=${encodeURIComponent(p)}#Intent;scheme=https;package=org.mozilla.firefox;end`;
+      document.getElementById("manual").innerHTML = `<a href="${link}" style="font-size: 18px; font-weight: bold;">Pulsa aquí si no se abre solo</a>`;
+    }
+  </script>
+</body>
+</html>
